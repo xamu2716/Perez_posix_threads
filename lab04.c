@@ -13,17 +13,24 @@
 #include <string.h>   
 
 pthread_t tid[3];    // Array de identificadores de hilos (3 hilos)
-int counter;         // Contador compartido entre hilos (no protegido por mutex)
+int counter = 0;     // Contador compartido entre hilos (inicializado)
+
+pthread_mutex_t counter_mutex = PTHREAD_MUTEX_INITIALIZER; // Mutex para proteger 'counter'
 
 void* compute(void *arg) {
     unsigned long i = 0;                 // Variable para el bucle de trabajo simulado
+    int idjoblocal;
 
-    counter += 1;                        // Incrementar contador compartido (condición de carrera posible)
-    printf("\n Job %d has started\n", counter); // Mostrar inicio del trabajo con número de job
+    pthread_mutex_lock(&counter_mutex);  // Proteger incremento y lectura de 'counter'
+    counter += 1;                        // Incrementar contador compartido
+    idjoblocal = counter;                      // Guardar id del job localmente
+    pthread_mutex_unlock(&counter_mutex); // Liberar mutex
+
+    printf("\n Job %d has started\n", idjoblocal); // Mostrar inicio del trabajo con número de job
 
     for (i = 0; i < (0xFFFFFFF); i++);   // Bucle de espera para simular trabajo (ocupado)
 
-    printf("\n Job %d has finished\n", counter); // Mostrar finalización del trabajo
+    printf("\n Job %d has finished\n", idjoblocal); // Mostrar finalización usando el id local
 
     return NULL;                         // Retornar NULL al hilo que finaliza
 }
