@@ -8,37 +8,39 @@
        la "paralelizacion" del calculo de la sumatoria de los
        cuadrados en cada hilo usando hilos
 *************************************************************/
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdint.h>
-#include <pthread.h>
+#include <stdio.h>    
+#include <stdlib.h>   
+#include <stdint.h>   
+#include <pthread.h>  
 
-int acumulado = 0;
-pthread_mutex_t acumuladoMutex= PTHREAD_MUTEX_INITIALIZER;
+int acumulado = 0;                               // Variable compartida para la suma de cuadrados
+pthread_mutex_t acumuladoMutex = PTHREAD_MUTEX_INITIALIZER; // Mutex que protege 'acumulado'
 
 void *cuadrados(void *x) {
-    int xi = (intptr_t)x;
-    pthread_mutex_lock(&acumuladoMutex);
-    acumulado += xi * xi;
-    pthread_mutex_unlock(&acumuladoMutex);
-    return NULL;  /* Había que retornar; se prevenía la advertencia "warning" */
+    int xi = (intptr_t)x;                        // Convertir el argumento void* a entero (xi)
+    pthread_mutex_lock(&acumuladoMutex);         // BLOQUEO: proteger sección crítica antes de modificar 'acumulado'
+    acumulado += xi * xi;                        // ACCESO PROTEGIDO: actualización de 'acumulado' (no hay condición de carrera aquí)
+    pthread_mutex_unlock(&acumuladoMutex);       // DESBLOQUEO: liberar mutex después de la actualización
+    return NULL;  /* Retorno nulo para cumplir la firma de pthreads y evitar warnings */
 }
 
 int main(int argc, char *argv[]) {
     /* Se crean 20 hilos, inicializamos */
-    pthread_t hilos[20];
+    pthread_t hilos[20];                          // Array de identificadores de hilos
 
     for (int i = 0; i < 20; i++) {
-        pthread_create(&hilos[i], NULL, cuadrados, (void *)(intptr_t)(i + 1));
+        pthread_create(&hilos[i], NULL, cuadrados, (void *)(intptr_t)(i + 1)); // Crear hilo i con argumento (i+1)
     }
 
     for (int i = 0; i < 20; i++) {
         void *resultado;
-        pthread_join(hilos[i], &resultado);
+        pthread_join(hilos[i], &resultado);      // Esperar a que cada hilo termine
     }
 
-    printf("Sumas cuadradas = %d\n", acumulado);
+    printf("Sumas cuadradas = %d\n", acumulado);  // Imprimir resultado acumulado (acceso seguro)
 
     return 0;
 }
+
+
 

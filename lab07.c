@@ -1,21 +1,24 @@
 /**************************************************************
-*Fecha: 28/10/2025
-*Autor: Xamuel Perez
-*Materia: Sistemas operativos
-*Tema: hilos con api posix
-*Variables de condicion y exclusion mutua
+* Fecha: 28/10/2025
+* Autor: Xamuel Perez
+* Materia: Sistemas operativos
+* Tema: hilos con API POSIX - variables de condición y mutex
+* Descripción:
+*   Ejemplo que crea dos hilos: uno reporta un valor y otro lo
+*   asigna. La sincronización con mutex/cond está presente pero
+*   comentada para mostrar el comportamiento sin sincronización.
 *************************************************************/
-#include <stdio.h>
-#include <stdlib.h>
-#include <stdint.h>
-#include <pthread.h>
-#include <stdbool.h>
+#include <stdio.h>     
+#include <stdlib.h>    
+#include <stdint.h>   
+#include <pthread.h>   
+#include <stdbool.h>   
 
-pthread_cond_t var_cond = PTHREAD_COND_INITIALIZER;
-pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
+pthread_cond_t var_cond = PTHREAD_COND_INITIALIZER; // Variable de condición inicializada
+pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;  // Mutex inicializado para coordinar con la condición
 
-int valor = 100;
-bool notificar = false;
+int valor = 100;            // Valor compartido leído/escrito por los hilos
+bool notificar = false;     // Señal para indicar actualización de 'valor'
 
 void *reportar(void *nousado) {
 /*
@@ -43,16 +46,16 @@ void *asignar(void *nousado) {
 }
 
 int main(int argc, char *argv[]) {
-    pthread_t reporte, asigne;
+    pthread_t reporte, asigne; // Identificadores de hilos: 'reporte' imprime, 'asigne' modifica
 
-    pthread_create(&reporte, NULL, reportar, NULL);
-    pthread_create(&asigne, NULL, asignar, NULL);
+    pthread_create(&reporte, NULL, reportar, NULL); // Crear hilo 'reporte' 
+    pthread_create(&asigne, NULL, asignar, NULL);   // Crear hilo 'asigne' 
 
-    void *nousado;
+    void *nousado; // Puntero usado para recibir valores de pthread_join
 
-    pthread_join(reporte, &nousado);
-    pthread_join(asigne, &nousado);
+    pthread_join(reporte, &nousado); // Esperar a que termine 'reporte' 
+    pthread_join(asigne, &nousado);  // Esperar a que termine 'asigne'
 
-    return 0;
+    return 0; // Finaliza proceso
 }
 
